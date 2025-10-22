@@ -404,5 +404,6 @@ body.minimal-theme .overlay-content {
 .footer p {
     color: var(--text-secondary);
     font-size: 0.9rem;
+    font-weight: 600;
     opacity: 0.8;
 }
