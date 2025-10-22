@@ -325,11 +325,43 @@
     }
 
     function render() {
-        // Clear canvas
-        ctx.fillStyle = '#0b0f19';
+        drawBackground();
+        drawFood();
+        drawSnake();
+    }
+
+    function drawBackground() {
+        // Deep black background
+        ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
-        // Draw grid
+        // Static stars with twinkling
+        const time = Date.now() * 0.001;
+        for (let i = 0; i < 80; i++) {
+            const x = (i * 137.5) % CANVAS_SIZE;
+            const y = (i * 73.2) % CANVAS_SIZE;
+            const twinkle = Math.sin(time * 2 + i * 0.3) * 0.5 + 0.5;
+            const size = (Math.sin(time * 3 + i * 0.5) * 0.3 + 0.7) * 1.5;
+            
+            // White stars
+            ctx.globalAlpha = twinkle * 0.8;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Blue stars
+            if (i % 3 === 0) {
+                ctx.globalAlpha = twinkle * 0.6;
+                ctx.fillStyle = '#87CEEB';
+                ctx.beginPath();
+                ctx.arc(x + 2, y + 2, size * 0.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        ctx.globalAlpha = 1;
+
+        // Subtle grid
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
         ctx.lineWidth = 1;
         for (let i = 0; i <= GRID_SIZE; i++) {
@@ -344,39 +376,123 @@
             ctx.lineTo(CANVAS_SIZE, pos);
             ctx.stroke();
         }
+    }
 
-        // Draw food
+    function drawFood() {
         const cellSize = CANVAS_SIZE / GRID_SIZE;
-        const foodX = gameState.food.x * cellSize;
-        const foodY = gameState.food.y * cellSize;
+        const foodX = gameState.food.x * cellSize + cellSize/2;
+        const foodY = gameState.food.y * cellSize + cellSize/2;
+        const time = Date.now() * 0.005;
         
+        // Red glow halo
+        const pulse = Math.sin(time * 3) * 0.3 + 0.7;
+        const glowSize = (cellSize/3) * (1 + pulse * 0.3);
+        
+        ctx.globalAlpha = 0.4;
+        ctx.fillStyle = '#ff3d81';
+        ctx.beginPath();
+        ctx.arc(foodX, foodY, glowSize, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        
+        // Apple body
         ctx.fillStyle = '#ff3d81';
         ctx.shadowColor = '#ff3d81';
         ctx.shadowBlur = 10;
         ctx.beginPath();
-        ctx.arc(foodX + cellSize/2, foodY + cellSize/2, cellSize/3, 0, Math.PI * 2);
+        ctx.arc(foodX, foodY, cellSize/3, 0, Math.PI * 2);
         ctx.fill();
+        
+        // Apple stem
         ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#8B4513';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(foodX, foodY - cellSize/3);
+        ctx.lineTo(foodX, foodY - cellSize/2);
+        ctx.stroke();
+        
+        // Apple leaf
+        ctx.fillStyle = '#32CD32';
+        ctx.beginPath();
+        ctx.ellipse(foodX + 3, foodY - cellSize/2.5, 3, 6, Math.PI/4, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.shadowBlur = 0;
+    }
 
-        // Draw snake
+    function drawSnake() {
+        const cellSize = CANVAS_SIZE / GRID_SIZE;
+        const time = Date.now() * 0.01;
+        
         gameState.snake.forEach((segment, index) => {
-            const x = segment.x * cellSize;
-            const y = segment.y * cellSize;
+            const x = segment.x * cellSize + cellSize/2;
+            const y = segment.y * cellSize + cellSize/2;
             
             if (index === 0) {
-                // Head
-                ctx.fillStyle = '#00e5ff';
-                ctx.shadowColor = '#00e5ff';
+                // Head glow
+                const headPulse = Math.sin(time * 4) * 0.2 + 0.8;
+                const glowSize = (cellSize/2) * (1 + headPulse * 0.2);
+                
+                ctx.globalAlpha = 0.6;
+                ctx.fillStyle = '#00ff80';
+                ctx.beginPath();
+                ctx.arc(x, y, glowSize, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                
+                // Head body - brighter Ferxxo green
+                ctx.fillStyle = '#66ff99';
+                ctx.strokeStyle = '#00ff80';
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#00ff80';
                 ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(x, y, cellSize/2 - 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                
+                // Eyes
+                const eyeBlink = Math.sin(time * 8) > 0.7 ? 0.1 : 0.3;
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(x - cellSize/6, y - cellSize/8, eyeBlink * cellSize/4, 0, Math.PI * 2);
+                ctx.arc(x + cellSize/6, y - cellSize/8, eyeBlink * cellSize/4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Eye pupils
+                ctx.fillStyle = '#00ff80';
+                ctx.beginPath();
+                ctx.arc(x - cellSize/6, y - cellSize/8, eyeBlink * cellSize/8, 0, Math.PI * 2);
+                ctx.arc(x + cellSize/6, y - cellSize/8, eyeBlink * cellSize/8, 0, Math.PI * 2);
+                ctx.fill();
+                
             } else {
-                // Body
-                const alpha = 1 - (index / gameState.snake.length) * 0.5;
-                ctx.fillStyle = `rgba(0, 229, 255, ${alpha})`;
-                ctx.shadowColor = 'rgba(0, 229, 255, 0.3)';
-                ctx.shadowBlur = 5;
+                // Body segments with Ferxxo green
+                const alpha = 1 - (index / gameState.snake.length) * 0.4;
+                const bodyPulse = Math.sin(time * 2 + index * 0.5) * 0.1 + 0.9;
+                const glowSize = (cellSize/2) * alpha * bodyPulse;
+                
+                // Body glow
+                ctx.globalAlpha = alpha * 0.4;
+                ctx.fillStyle = '#00ff80';
+                ctx.beginPath();
+                ctx.arc(x, y, glowSize, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                
+                // Body segment
+                ctx.fillStyle = `rgba(0, 255, 128, ${alpha})`;
+                ctx.strokeStyle = `rgba(0, 255, 128, ${alpha * 0.8})`;
+                ctx.lineWidth = 2;
+                ctx.shadowColor = `rgba(0, 255, 128, ${alpha * 0.6})`;
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(x, y, cellSize/2 - 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
             }
-            
-            ctx.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
         });
         ctx.shadowBlur = 0;
     }
