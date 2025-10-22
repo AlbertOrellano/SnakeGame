@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Culebrita Neón</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Culebrita Neón</h1>
+            <p class="subtitle">¡Come, crece y sobrevive!</p>
+        </header>
+
+        <div class="game-info">
+            <div class="score-display">
+                <div class="score-item">
+                    <span class="label">Puntuación</span>
+                    <span class="value" id="currentScore">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="label">Récord</span>
+                    <span class="value" id="highScore">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="label">Nivel</span>
+                    <span class="value" id="currentLevel">1</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-container">
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            
+            <div class="overlay" id="startOverlay">
+                <div class="overlay-content">
+                    <h2>¡Comienza a jugar!</h2>
+                    <p>Toca la pantalla o presiona ESPACIO</p>
+                    <button class="btn btn-primary" id="startBtn">Comenzar</button>
+                </div>
+            </div>
+
+            <div class="overlay" id="pauseOverlay">
+                <div class="overlay-content">
+                    <h2>Juego Pausado</h2>
+                    <p>Presiona P o toca el botón para continuar</p>
+                    <button class="btn btn-primary" id="resumeBtn">Continuar</button>
+                </div>
+            </div>
+
+            <div class="overlay" id="gameOverOverlay">
+                <div class="overlay-content">
+                    <h2>¡Game Over!</h2>
+                    <p>Tu puntuación: <span id="finalScore">0</span></p>
+                    <button class="btn btn-primary" id="restartBtn">Reintentar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" id="pauseBtn" aria-label="Pausar juego">Pausa</button>
+            <button class="btn btn-secondary" id="resetBtn" aria-label="Reiniciar juego">Reiniciar</button>
+            <button class="btn btn-secondary" id="themeBtn" aria-label="Cambiar tema">Tema</button>
+            <button class="btn btn-secondary" id="muteBtn" aria-label="Silenciar sonidos">Mute</button>
+        </div>
+
+        <div class="mobile-controls">
+            <div class="dpad">
+                <button class="dpad-btn" id="upBtn" aria-label="Mover arriba">↑</button>
+                <div class="dpad-middle">
+                    <button class="dpad-btn" id="leftBtn" aria-label="Mover izquierda">←</button>
+                    <button class="dpad-btn" id="rightBtn" aria-label="Mover derecha">→</button>
+                </div>
+                <button class="dpad-btn" id="downBtn" aria-label="Mover abajo">↓</button>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>Creado por Albert Orellano</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
